@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HID Keyboard Mapper</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎹 HID Keyboard Mapper</h1>
+            <p class="subtitle">Map keys from HID keyboard to specific keys</p>
+        </header>
+
+        <div class="main-content">
+            <section class="connection-section">
+                <h2>Keyboard Connection</h2>
+                <div class="info-box">
+                    <p><strong>💡 Instructions:</strong> Connect to an <strong>external HID keyboard</strong> (not a regular keyboard). 
+                    After connecting, press keys on the external keyboard to see raw data in the monitoring section.</p>
+                    <p><strong>⚠️ Important:</strong> If you don't see input reports, check if the device requires a special command or activation. 
+                    Some devices don't send input reports until activated.</p>
+                </div>
+                <div class="button-group">
+                    <button id="connectBtn" class="btn btn-primary">Connect Keyboard</button>
+                    <button id="disconnectBtn" class="btn btn-secondary" disabled>Disconnect</button>
+                    <button id="testConnectionBtn" class="btn btn-success" disabled>Test Connection</button>
+                </div>
+                <div class="advanced-controls" style="margin-top: 15px; padding: 15px; background: #fff3cd; border-radius: 8px; border-left: 4px solid #ffc107;">
+                    <h4 style="margin-bottom: 10px; color: #856404;">🔧 Advanced Options</h4>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end;">
+                        <div>
+                            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Send Output Report:</label>
+                            <div style="display: flex; gap: 5px;">
+                                <input type="number" id="outputReportId" placeholder="Report ID" value="3" style="width: 80px; padding: 5px;">
+                                <input type="text" id="outputReportData" placeholder="Hex data (e.g: 00 01)" style="width: 150px; padding: 5px;">
+                                <button id="sendOutputReportBtn" class="btn btn-success" disabled style="padding: 5px 15px; font-size: 0.9em;">Send</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="deviceInfo" class="device-info hidden">
+                    <p><strong>Device:</strong> <span id="deviceName">-</span></p>
+                    <p><strong>Status:</strong> <span id="connectionStatus">Not connected</span></p>
+                </div>
+            </section>
+
+            <section class="profiles-section" style="margin-bottom: 30px;">
+                <h2>Keyboard Profiles</h2>
+                <div class="info-box" style="margin-bottom: 15px;">
+                    <p><strong>💡 Instructions:</strong> The keyboard supports 6 profiles. Upon loading, all profiles will be automatically parsed and displayed here.</p>
+                </div>
+                <div id="profilesContainer" style="margin-top: 15px;">
+                    <!-- Profiles will be generated dynamically -->
+                </div>
+            </section>
+
+            <section class="mapping-section">
+                <h2>Key Mapping</h2>
+                
+                <!-- Visual representation of HID keyboard (4x4 grid + 3 knobs) -->
+                <div class="keyboard-visual" style="margin-bottom: 20px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+                    <h3 style="margin-bottom: 15px;">HID Keyboard (4x4 Grid + 3 Knobs)</h3>
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px;">
+                        <!-- 4x4 Grid keys -->
+                        <div id="key-0" class="key-button" data-key-index="0" style="padding: 20px; background: #fff; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; text-align: center; font-weight: bold; transition: all 0.2s;">
+                            <div style="font-size: 0.8em; color: #666;">Key 0</div>
+                            <div style="font-size: 0.7em; color: #999; margin-top: 5px;" class="key-mapping-display">-</div>
+                        </div>
+                        <div id="key-1" class="key-button" data-key-index="1" style="padding: 20px; background: #fff; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; text-align: center; font-weight: bold; transition: all 0.2s;">
+                            <div style="font-size: 0.8em; color: #666;">Key 1</div>
+                            <div style="font-size: 0.7em; color: #999; margin-top: 5px;" class="key-mapping-display">-</div>
+                        </div>
+                        <div id="key-2" class="key-button" data-key-index="2" style="padding: 20px; background: #fff; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; text-align: center; font-weight: bold; transition: all 0.2s;">
+                            <div style="font-size: 0.8em; color: #666;">Key 2</div>
+                            <div style="font-size: 0.7em; color: #999; margin-top: 5px;" class="key-mapping-display">-</div>
+                        </div>
+                        <div id="key-3" class="key-button" data-key-index="3" style="padding: 20px; background: #fff; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; text-align: center; font-weight: bold; transition: all 0.2s;">
+                            <div style="font-size: 0.8em; color: #666;">Key 3</div>
+                            <div style="font-size: 0.7em; color: #999; margin-top: 5px;" class="key-mapping-display">-</div>
+                        </div>
+                        <div id="key-4" class="key-button" data-key-index="4" style="padding: 20px; background: #fff; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; text-align: center; font-weight: bold; transition: all 0.2s;">
+                            <div style="font-size: 0.8em; color: #666;">Key 4</div>
+                            <div style="font-size: 0.7em; color: #999; margin-top: 5px;" class="key-mapping-display">-</div>
+                        </div>
+                        <div id="key-5" class="key-button" data-key-index="5" style="padding: 20px; background: #fff; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; text-align: center; font-weight: bold; transition: all 0.2s;">
+                            <div style="font-size: 0.8em; color: #666;">Key 5</div>
+                            <div style="font-size: 0.7em; color: #999; margin-top: 5px;" class="key-mapping-display">-</div>
+                        </div>
+                        <div id="key-6" class="key-button" data-key-index="6" style="padding: 20px; background: #fff; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; text-align: center; font-weight: bold; transition: all 0.2s;">
+                            <div style="font-size: 0.8em; color: #666;">Key 6</div>
+                            <div style="font-size: 0.7em; color: #999; margin-top: 5px;" class="key-mapping-display">-</div>
+                        </div>
+                        <div id="key-7" class="key-button" data-key-index="7" style="padding: 20px; background: #fff; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; text-align: center; font-weight: bold; transition: all 0.2s;">
+                            <div style="font-size: 0.8em; color: #666;">Key 7</div>
+                            <div style="font-size: 0.7em; color: #999; margin-top: 5px;" class="key-mapping-display">-</div>
+                        </div>
+                        <div id="key-8" class="key-button" data-key-index="8" style="padding: 20px; background: #fff; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; text-align: center; font-weight: bold; transition: all 0.2s;">
+                            <div style="font-size: 0.8em; color: #666;">Key 8</div>
+                            <div style="font-size: 0.7em; color: #999; margin-top: 5px;" class="key-mapping-display">-</div>
+                        </div>
+                        <div id="key-9" class="key-button" data-key-index="9" style="padding: 20px; background: #fff; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; text-align: center; font-weight: bold; transition: all 0.2s;">
+                            <div style="font-size: 0.8em; color: #666;">Key 9</div>
+                            <div style="font-size: 0.7em; color: #999; margin-top: 5px;" class="key-mapping-display">-</div>
+                        </div>
+                        <div id="key-10" class="key-button" data-key-index="10" style="padding: 20px; background: #fff; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; text-align: center; font-weight: bold; transition: all 0.2s;">
+                            <div style="font-size: 0.8em; color: #666;">Key 10</div>
+                            <div style="font-size: 0.7em; color: #999; margin-top: 5px;" class="key-mapping-display">-</div>
+                        </div>
+                        <div id="key-11" class="key-button" data-key-index="11" style="padding: 20px; background: #fff; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; text-align: center; font-weight: bold; transition: all 0.2s;">
+                            <div style="font-size: 0.8em; color: #666;">Key 11</div>
+                            <div style="font-size: 0.7em; color: #999; margin-top: 5px;" class="key-mapping-display">-</div>
+                        </div>
+                        <div id="key-12" class="key-button" data-key-index="12" style="padding: 20px; background: #fff; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; text-align: center; font-weight: bold; transition: all 0.2s;">
+                            <div style="font-size: 0.8em; color: #666;">Key 12</div>
+                            <div style="font-size: 0.7em; color: #999; margin-top: 5px;" class="key-mapping-display">-</div>
+                        </div>
+                        <div id="key-13" class="key-button" data-key-index="13" style="padding: 20px; background: #fff; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; text-align: center; font-weight: bold; transition: all 0.2s;">
+                            <div style="font-size: 0.8em; color: #666;">Key 13</div>
+                            <div style="font-size: 0.7em; color: #999; margin-top: 5px;" class="key-mapping-display">-</div>
+                        </div>
+                        <div id="key-14" class="key-button" data-key-index="14" style="padding: 20px; background: #fff; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; text-align: center; font-weight: bold; transition: all 0.2s;">
+                            <div style="font-size: 0.8em; color: #666;">Key 14</div>
+                            <div style="font-size: 0.7em; color: #999; margin-top: 5px;" class="key-mapping-display">-</div>
+                        </div>
+                        <div id="key-15" class="key-button" data-key-index="15" style="padding: 20px; background: #fff; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; text-align: center; font-weight: bold; transition: all 0.2s;">
+                            <div style="font-size: 0.8em; color: #666;">Key 15</div>
+                            <div style="font-size: 0.7em; color: #999; margin-top: 5px;" class="key-mapping-display">-</div>
+                        </div>
+                    </div>
+                    
+                    <!-- 3 Knobs -->
+                    <div style="display: flex; gap: 20px; justify-content: center; margin-top: 20px;">
+                        <div id="knob-0" class="knob-button" data-knob-index="0" style="padding: 30px; background: #fff; border: 2px solid #ddd; border-radius: 50%; cursor: pointer; text-align: center; font-weight: bold; transition: all 0.2s; width: 100px; height: 100px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                            <div style="font-size: 0.8em; color: #666;">Knob 1</div>
+                            <div style="font-size: 0.6em; color: #999; margin-top: 5px;" class="knob-mapping-display">-</div>
+                        </div>
+                        <div id="knob-1" class="knob-button" data-knob-index="1" style="padding: 30px; background: #fff; border: 2px solid #ddd; border-radius: 50%; cursor: pointer; text-align: center; font-weight: bold; transition: all 0.2s; width: 100px; height: 100px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                            <div style="font-size: 0.8em; color: #666;">Knob 2</div>
+                            <div style="font-size: 0.6em; color: #999; margin-top: 5px;" class="knob-mapping-display">-</div>
+                        </div>
+                        <div id="knob-2" class="knob-button" data-knob-index="2" style="padding: 30px; background: #fff; border: 2px solid #ddd; border-radius: 50%; cursor: pointer; text-align: center; font-weight: bold; transition: all 0.2s; width: 100px; height: 100px; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+                            <div style="font-size: 0.8em; color: #666;">Knob 3</div>
+                            <div style="font-size: 0.6em; color: #999; margin-top: 5px;" class="knob-mapping-display">-</div>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 15px; padding: 10px; background: #e7f3ff; border-radius: 5px; font-size: 0.9em; color: #0066cc;">
+                        💡 <strong>Instructions:</strong> Click on a key or knob above, then click on a key on the standard keyboard below to map that key/knob.
+                    </div>
+                </div>
+                
+                <!-- Standard QWERTY keyboard for key selection -->
+                <div class="standard-keyboard" style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+                    <h3 style="margin-bottom: 15px;">Select Key from Standard Keyboard</h3>
+                    <div id="standardKeyboardContainer" style="display: flex; flex-direction: column; gap: 5px;">
+                        <!-- Keyboard will be generated dynamically in JavaScript -->
+                    </div>
+                    <div style="margin-top: 15px; padding: 10px; background: #fff3cd; border-radius: 5px; font-size: 0.9em; color: #856404;">
+                        💡 <strong>Note:</strong> Click on a key in the 4x4 grid above, then click on a key on the standard keyboard to map it.
+                    </div>
+                </div>
+                
+                <div class="mapping-controls">
+                    <div class="mapping-item">
+                        <label for="sourceKey">Source (HID Key Code):</label>
+                        <input type="text" id="sourceKey" placeholder="Click on a key/knob above or press a key on the HID keyboard..." readonly>
+                        <span class="key-display" id="sourceKeyDisplay">-</span>
+                    </div>
+                    <div class="arrow">→</div>
+                    <div class="mapping-item">
+                        <label for="targetKey">Target (Standard Key):</label>
+                        <input type="text" id="targetKey" placeholder="Press a key on a regular keyboard..." readonly>
+                        <span class="key-display" id="targetKeyDisplay">-</span>
+                    </div>
+                    <button id="addMappingBtn" class="btn btn-success" disabled>Add Mapping</button>
+                </div>
+
+                <div class="mappings-list">
+                    <h3>Active Mappings</h3>
+                    <div id="mappingsContainer" class="mappings-container">
+                        <p class="empty-state">No active mappings. Add a mapping above.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="monitoring-section">
+                <h2>Input Monitoring</h2>
+                <div class="monitor-controls">
+                    <label>
+                        <input type="checkbox" id="enableMonitoring" checked>
+                        Show all inputs from HID keyboard
+                    </label>
+                    <label>
+                        <input type="checkbox" id="showRawData" checked>
+                        Show raw data (hex bytes)
+                    </label>
+                    <button id="exportLogsBtn" class="btn btn-info" style="margin-left: auto;">📋 Export Logs</button>
+                    <button id="clearLogsBtn" class="btn btn-secondary">🗑️ Clear Logs</button>
+                </div>
+                <div id="inputLog" class="input-log">
+                    <p class="empty-state">Waiting for input from HID keyboard...</p>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Modules -->
+    <script src="modules/storage.js"></script>
+    <script src="modules/logger.js"></script>
+    <script src="modules/key-codes.js"></script>
+    <script src="modules/report-parser.js"></script>
+    
+    <!-- Main Application -->
+    <script src="keyboard-mapper.js"></script>
+</body>
+</html>
+
